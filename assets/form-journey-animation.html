@@ -1,0 +1,332 @@
+<title>The Form's Journey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+  :root {
+    --bg: oklch(0.975 0.006 240);
+    --panel: oklch(0.99 0.003 240);
+    --ink: oklch(0.32 0.02 260);
+    --ink-dim: oklch(0.53 0.02 260);
+    --shadow: oklch(0.32 0.02 260 / 0.10);
+    --road: oklch(0.82 0.01 250);
+
+    --c-you: oklch(0.66 0.16 25);
+    --c-desk: oklch(0.73 0.14 78);
+    --c-check: oklch(0.62 0.11 215);
+    --c-files: oklch(0.62 0.12 150);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: oklch(0.215 0.02 260);
+      --panel: oklch(0.27 0.02 260);
+      --ink: oklch(0.95 0.01 250);
+      --ink-dim: oklch(0.73 0.02 250);
+      --shadow: oklch(0 0 0 / 0.35);
+      --road: oklch(0.40 0.02 250);
+
+      --c-you: oklch(0.72 0.15 25);
+      --c-desk: oklch(0.80 0.13 80);
+      --c-check: oklch(0.75 0.11 210);
+      --c-files: oklch(0.72 0.12 150);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: oklch(0.215 0.02 260);
+    --panel: oklch(0.27 0.02 260);
+    --ink: oklch(0.95 0.01 250);
+    --ink-dim: oklch(0.73 0.02 250);
+    --shadow: oklch(0 0 0 / 0.35);
+    --road: oklch(0.40 0.02 250);
+
+    --c-you: oklch(0.72 0.15 25);
+    --c-desk: oklch(0.80 0.13 80);
+    --c-check: oklch(0.75 0.11 210);
+    --c-files: oklch(0.72 0.12 150);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+  }
+  h1, p { margin: 0; text-wrap: balance; }
+
+  .page {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 52px 24px 64px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 34px;
+    text-align: center;
+  }
+
+  h1 { font-size: 30px; font-weight: 800; line-height: 1.2; }
+  .sub { font-size: 16px; color: var(--ink-dim); font-weight: 600; max-width: 42ch; }
+
+  /* ---------- diagram ---------- */
+  .track { width: 100%; display: flex; flex-direction: column; gap: 0; }
+
+  .boxes { display: flex; justify-content: space-between; gap: 8px; }
+  .box {
+    flex: 1 1 0;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    padding: 14px 6px;
+    border-radius: 20px;
+    background: var(--panel);
+    box-shadow: 0 6px 16px var(--shadow);
+    opacity: 0.5;
+    transform: scale(0.96) translateY(0);
+    transition: opacity .5s ease, transform .5s ease, box-shadow .5s ease;
+  }
+  .box.active {
+    opacity: 1;
+    transform: scale(1.05) translateY(-2px);
+    box-shadow: 0 10px 26px var(--shadow), 0 0 0 3px color-mix(in oklch, var(--accent) 55%, transparent);
+  }
+  .box .icon { width: 34px; height: 34px; color: var(--accent); }
+  .box .label { font-size: 12px; font-weight: 700; color: var(--ink); line-height: 1.25; }
+
+  .road { position: relative; height: 46px; margin-top: 4px; }
+  .lane { position: absolute; left: 12.5%; right: 12.5%; height: 2px; background: var(--road); border-radius: 2px; }
+  .lane-out { top: 16px; }
+  .lane-back { top: 30px; }
+  .chevron { position: absolute; width: 12px; height: 12px; color: var(--road); transform: translate(-50%, -50%); }
+  .chevron.lane-out-c { top: 16px; }
+  .chevron.lane-back-c { top: 30px; }
+
+  .traveler {
+    position: absolute; top: 23px; left: 12.5%;
+    width: 26px; height: 26px;
+    transform: translate(-50%, -50%);
+    transition: left 1.1s cubic-bezier(.4,.1,.2,1);
+    color: var(--ink);
+  }
+  .traveler .stamp { opacity: 0; transition: opacity .4s ease; color: var(--c-files); }
+  .traveler.stamped .stamp { opacity: 1; }
+
+  /* ---------- controls ---------- */
+  .controls { display: flex; align-items: center; gap: 12px; }
+  .btn {
+    font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 14px;
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--panel); border: none; color: var(--ink);
+    border-radius: 999px; padding: 10px 22px;
+    box-shadow: 0 4px 12px var(--shadow);
+    cursor: pointer;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:focus-visible { outline: 3px solid var(--c-check); outline-offset: 2px; }
+  .motion-note { font-size: 14px; color: var(--ink-dim); font-weight: 600; }
+
+  /* ---------- caption ---------- */
+  .caption-panel {
+    width: 100%;
+    min-height: 84px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px 26px;
+    border-radius: 20px;
+    background: var(--panel);
+    box-shadow: 0 6px 16px var(--shadow);
+  }
+  .caption-panel p {
+    font-size: 18px; font-weight: 700; line-height: 1.5;
+    transition: opacity .25s ease;
+  }
+
+  .dots { display: flex; gap: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--road); transition: background-color .4s ease, transform .4s ease; }
+  .dot.active { background: var(--ink); transform: scale(1.3); }
+
+  .takeaway {
+    font-size: 15px; line-height: 1.65; color: var(--ink-dim); font-weight: 600;
+    max-width: 48ch;
+  }
+  .takeaway b { color: var(--ink); font-weight: 800; }
+
+  @media (max-width: 480px) {
+    .page { padding: 40px 14px 56px; gap: 26px; }
+    h1 { font-size: 25px; }
+    .box .icon { width: 26px; height: 26px; }
+    .box .label { font-size: 10px; }
+    .box { padding: 10px 4px; border-radius: 16px; }
+    .caption-panel p { font-size: 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .traveler, .box, .caption-panel p { transition: none !important; }
+  }
+</style>
+
+<div class="page">
+
+  <div>
+    <h1>What Happens When You Click Submit?</h1>
+    <p class="sub" style="margin-top:10px;">A little trip your information takes, and back again.</p>
+  </div>
+
+  <div class="track">
+    <div class="boxes">
+      <div class="box" id="box-0" style="--accent: var(--c-you);">
+        <svg class="icon" viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="5.5"></circle>
+          <path d="M2,28 C2,18 22,18 22,28"></path>
+        </svg>
+        <span class="label">You</span>
+      </div>
+      <div class="box" id="box-1" style="--accent: var(--c-desk);">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4,17 A8,8 0 0 1 20,17"></path>
+          <line x1="2" y1="17" x2="22" y2="17"></line>
+          <line x1="12" y1="9" x2="12" y2="5.5"></line>
+          <circle cx="12" cy="4" r="1.6" fill="currentColor" stroke="none"></circle>
+        </svg>
+        <span class="label">Front Desk</span>
+      </div>
+      <div class="box" id="box-2" style="--accent: var(--c-check);">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="5" y="4.5" width="14" height="17" rx="2.2"></rect>
+          <rect x="9" y="2.3" width="6" height="3" rx="1"></rect>
+          <path d="M8.3,13 L10.8,15.6 L16,9.6"></path>
+        </svg>
+        <span class="label">The Checker</span>
+      </div>
+      <div class="box" id="box-3" style="--accent: var(--c-files);">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="2.5" width="16" height="19" rx="1.6"></rect>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="9.5" y1="7.2" x2="14.5" y2="7.2"></line>
+          <line x1="9.5" y1="16.8" x2="14.5" y2="16.8"></line>
+        </svg>
+        <span class="label">The Filing Room</span>
+      </div>
+    </div>
+
+    <div class="road">
+      <div class="lane lane-out"></div>
+      <div class="lane lane-back"></div>
+
+      <svg class="chevron lane-out-c" style="left:25%;" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4,2 L10,7 L4,12"></path></svg>
+      <svg class="chevron lane-out-c" style="left:50%;" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4,2 L10,7 L4,12"></path></svg>
+      <svg class="chevron lane-out-c" style="left:75%;" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4,2 L10,7 L4,12"></path></svg>
+
+      <svg class="chevron lane-back-c" style="left:25%;" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10,2 L4,7 L10,12"></path></svg>
+      <svg class="chevron lane-back-c" style="left:50%;" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10,2 L4,7 L10,12"></path></svg>
+      <svg class="chevron lane-back-c" style="left:75%;" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10,2 L4,7 L10,12"></path></svg>
+
+      <div class="traveler" id="traveler">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="1.5" width="14" height="17" rx="2"></rect>
+          <line x1="6.2" y1="6.5" x2="13.8" y2="6.5"></line>
+          <line x1="6.2" y1="10" x2="13.8" y2="10"></line>
+          <line x1="6.2" y1="13.5" x2="11" y2="13.5"></line>
+          <g class="stamp">
+            <circle cx="16" cy="15.5" r="4.6" fill="var(--bg)" stroke="currentColor" stroke-width="1.6"></circle>
+            <path d="M14,15.5 L15.5,17 L18.2,13.8" stroke-width="1.8"></path>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button type="button" class="btn" id="play-toggle" aria-pressed="false">
+      <svg id="icon-pause" width="12" height="12" viewBox="0 0 14 14" fill="none"><rect x="2" y="1" width="3.4" height="12" rx="0.8" fill="currentColor"></rect><rect x="8.6" y="1" width="3.4" height="12" rx="0.8" fill="currentColor"></rect></svg>
+      <svg id="icon-play" width="12" height="12" viewBox="0 0 14 14" fill="none" hidden><path d="M2.5 1.2L12 7L2.5 12.8V1.2Z" fill="currentColor"></path></svg>
+      <span id="play-label">Pause</span>
+    </button>
+    <span class="motion-note" id="motion-note" hidden>Paused because your system asked for less motion.</span>
+  </div>
+
+  <div class="caption-panel">
+    <p id="caption"></p>
+  </div>
+
+  <div class="dots" id="dots"></div>
+
+  <p class="takeaway"><b>Three different helpers, three different jobs.</b> The greeter, the checker, and the filer never do each other's work, so fixing one never breaks the others.</p>
+
+</div>
+
+<script>
+(function () {
+  var POS = [12.5, 37.5, 62.5, 87.5];
+  var PATH = [0, 1, 2, 3, 2, 1, 0];
+  var CAPTIONS = [
+    "You fill in a little form with your name and email, and hand it over.",
+    "The front desk takes it and figures out where it needs to go.",
+    "The checker looks it over. Name filled in? Email looks real? If not, it gets sent straight back here.",
+    "Once it passes, it gets copied into a permanent filing cabinet and given a number, so it can be found again later.",
+    "Before anything comes back to you, the checker looks it over one more time.",
+    "The front desk hands everything back.",
+    "You get back exactly what you asked for. Nothing extra, nothing missing."
+  ];
+
+  var boxes = [document.getElementById('box-0'), document.getElementById('box-1'), document.getElementById('box-2'), document.getElementById('box-3')];
+  var traveler = document.getElementById('traveler');
+  var captionEl = document.getElementById('caption');
+  var dotsEl = document.getElementById('dots');
+
+  dotsEl.innerHTML = CAPTIONS.map(function (_, i) {
+    return '<span class="dot" id="dot-' + i + '"></span>';
+  }).join('');
+  var dots = CAPTIONS.map(function (_, i) { return document.getElementById('dot-' + i); });
+
+  var captionTimer = null;
+  function setCaption(text) {
+    captionEl.style.opacity = 0;
+    clearTimeout(captionTimer);
+    captionTimer = setTimeout(function () {
+      captionEl.textContent = text;
+      captionEl.style.opacity = 1;
+    }, 200);
+  }
+
+  function applyStage(n) {
+    var boxIndex = PATH[n];
+    boxes.forEach(function (b, i) { b.classList.toggle('active', i === boxIndex); });
+    traveler.style.left = POS[boxIndex] + '%';
+    traveler.classList.toggle('stamped', n >= 3);
+    setCaption(CAPTIONS[n]);
+    dots.forEach(function (d, i) { d.classList.toggle('active', i === n); });
+  }
+
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var toggle = document.getElementById('play-toggle');
+
+  if (reduced) {
+    applyStage(CAPTIONS.length - 1);
+    captionEl.style.opacity = 1;
+    toggle.hidden = true;
+    document.getElementById('motion-note').hidden = false;
+  } else {
+    var stage = 0;
+    var playing = true;
+    applyStage(stage);
+    captionEl.style.opacity = 1;
+
+    setInterval(function () {
+      if (!playing) return;
+      stage = (stage + 1) % CAPTIONS.length;
+      applyStage(stage);
+    }, 2200);
+
+    var iconPause = document.getElementById('icon-pause');
+    var iconPlay = document.getElementById('icon-play');
+    var label = document.getElementById('play-label');
+
+    toggle.addEventListener('click', function () {
+      playing = !playing;
+      label.textContent = playing ? 'Pause' : 'Play';
+      toggle.setAttribute('aria-pressed', String(!playing));
+      iconPause.hidden = !playing;
+      iconPlay.hidden = playing;
+    });
+  }
+})();
+</script>
